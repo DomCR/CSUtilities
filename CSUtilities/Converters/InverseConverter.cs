@@ -94,39 +94,21 @@ public
 
 	public char ToChar(byte[] arr) => System.BitConverter.ToChar(fullInverse(arr), 0);
 
-	public char ToChar(byte[] arr, int offset) => System.BitConverter.ToChar(fullInverse(arr), offset);
-
 	public double ToDouble(byte[] arr) => System.BitConverter.ToDouble(fullInverse(arr), 0);
-
-	public double ToDouble(byte[] arr, int offset) => System.BitConverter.ToDouble(fullInverse(arr), offset);
 
 	public short ToInt16(byte[] arr) => System.BitConverter.ToInt16(fullInverse(arr), 0);
 
-	public short ToInt16(byte[] arr, int offset) => System.BitConverter.ToInt16(fullInverse(arr), offset);
-
 	public int ToInt32(byte[] arr) => System.BitConverter.ToInt32(fullInverse(arr), 0);
-
-	public int ToInt32(byte[] arr, int offset) => System.BitConverter.ToInt32(fullInverse(arr), offset);
 
 	public long ToInt64(byte[] arr) => System.BitConverter.ToInt64(fullInverse(arr), 0);
 
-	public long ToInt64(byte[] arr, int offset) => System.BitConverter.ToInt64(fullInverse(arr), offset);
-
 	public float ToSingle(byte[] arr) => System.BitConverter.ToSingle(fullInverse(arr), 0);
-
-	public float ToSingle(byte[] arr, int offset) => System.BitConverter.ToSingle(fullInverse(arr), offset);
 
 	public ushort ToUInt16(byte[] arr) => System.BitConverter.ToUInt16(fullInverse(arr), 0);
 
-	public ushort ToUInt16(byte[] arr, int offset) => System.BitConverter.ToUInt16(fullInverse(arr), offset);
-
 	public uint ToUInt32(byte[] arr) => System.BitConverter.ToUInt32(fullInverse(arr), 0);
 
-	public uint ToUInt32(byte[] arr, int offset) => System.BitConverter.ToUInt32(fullInverse(arr), offset);
-
 	public ulong ToUInt64(byte[] arr) => System.BitConverter.ToUInt64(fullInverse(arr), 0);
-
-	public ulong ToUInt64(byte[] arr, int offset) => System.BitConverter.ToUInt64(fullInverse(arr), offset);
 
 	private static byte[] fullInverse(byte[] arr)
 	{

@@ -42,37 +42,19 @@ internal
 
 	public char ToChar(byte[] bytes) => _converter.ToChar(bytes);
 
-	public char ToChar(byte[] bytes, int offset) => _converter.ToChar(bytes, offset);
-
 	public double ToDouble(byte[] bytes) => _converter.ToDouble(bytes);
-
-	public double ToDouble(byte[] bytes, int offset) => _converter.ToDouble(bytes, offset);
 
 	public short ToInt16(byte[] bytes) => _converter.ToInt16(bytes);
 
-	public short ToInt16(byte[] bytes, int offset) => _converter.ToInt16(bytes, offset);
-
 	public int ToInt32(byte[] bytes) => _converter.ToInt32(bytes);
-
-	public int ToInt32(byte[] bytes, int offset) => _converter.ToInt32(bytes, offset);
 
 	public long ToInt64(byte[] bytes) => _converter.ToInt64(bytes);
 
-	public long ToInt64(byte[] bytes, int offset) => _converter.ToInt64(bytes, offset);
-
 	public float ToSingle(byte[] bytes) => _converter.ToSingle(bytes);
-
-	public float ToSingle(byte[] bytes, int offset) => _converter.ToSingle(bytes, offset);
 
 	public ushort ToUInt16(byte[] bytes) => _converter.ToUInt16(bytes);
 
-	public ushort ToUInt16(byte[] bytes, int offset) => _converter.ToUInt16(bytes, offset);
-
 	public uint ToUInt32(byte[] bytes) => _converter.ToUInt32(bytes);
 
-	public uint ToUInt32(byte[] bytes, int offset) => _converter.ToUInt32(bytes, offset);
-
 	public ulong ToUInt64(byte[] bytes) => _converter.ToUInt64(bytes);
-
-	public ulong ToUInt64(byte[] bytes, int offset) => _converter.ToUInt64(bytes, offset);
 }

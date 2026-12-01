@@ -58,13 +58,4 @@ class DefaultEndianConverter : IEndianConverter
 	public ulong ToUInt64(byte[] arr) => BitConverter.ToUInt64(arr, 0);
 	public double ToDouble(byte[] arr) => BitConverter.ToDouble(arr, 0);
 	public float ToSingle(byte[] arr) => BitConverter.ToSingle(arr, 0);
-	public char ToChar(byte[] arr, int offset) => BitConverter.ToChar(arr, offset);
-	public short ToInt16(byte[] arr, int offset) => BitConverter.ToInt16(arr, offset);
-	public ushort ToUInt16(byte[] arr, int offset) => BitConverter.ToUInt16(arr, offset);
-	public int ToInt32(byte[] arr, int offset) => BitConverter.ToInt32(arr, offset);
-	public uint ToUInt32(byte[] arr, int offset) => BitConverter.ToUInt32(arr, offset);
-	public long ToInt64(byte[] arr, int offset) => BitConverter.ToInt64(arr, offset);
-	public ulong ToUInt64(byte[] arr, int offset) => BitConverter.ToUInt64(arr, offset);
-	public double ToDouble(byte[] arr, int offset) => BitConverter.ToDouble(arr, offset);
-	public float ToSingle(byte[] arr, int offset) => BitConverter.ToSingle(arr, offset);
 }

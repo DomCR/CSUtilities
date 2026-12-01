@@ -90,23 +90,9 @@ internal
 	char ToChar(byte[] arr);
 
 	/// <summary>
-	/// Converts the specified bytes to a <see cref="System.Char" />.
-	/// </summary>
-	/// <param name="arr"></param>
-	/// <param name="offset"></param>
-	char ToChar(byte[] arr, int offset);
-
-	/// <summary>
 	/// Converts the specified bytes to an <see cref="System.Double" />.
 	/// </summary>
 	double ToDouble(byte[] arr);
-
-	/// <summary>
-	/// Converts the specified bytes to an <see cref="System.Double" />.
-	/// </summary>
-	/// <param name="arr"></param>
-	/// <param name="offset"></param>
-	double ToDouble(byte[] arr, int offset);
 
 	/// <summary>
 	/// Converts the specified bytes to an <see cref="System.Int16" />.
@@ -116,23 +102,9 @@ internal
 	short ToInt16(byte[] arr);
 
 	/// <summary>
-	/// Converts the specified bytes to an <see cref="System.Int16" />.
-	/// </summary>
-	/// <param name="arr"></param>
-	/// <param name="offset"></param>
-	short ToInt16(byte[] arr, int offset);
-
-	/// <summary>
 	/// Converts the specified bytes to an <see cref="System.Int32" />.
 	/// </summary>
 	int ToInt32(byte[] arr);
-
-	/// <summary>
-	/// Converts the specified bytes to an <see cref="System.Int32" />.
-	/// </summary>
-	/// <param name="arr"></param>
-	/// <param name="offset"></param>
-	int ToInt32(byte[] arr, int offset);
 
 	/// <summary>
 	/// Converts the specified bytes to an <see cref="System.Int64" />.
@@ -140,23 +112,9 @@ internal
 	long ToInt64(byte[] arr);
 
 	/// <summary>
-	/// Converts the specified bytes to an <see cref="System.Int64" />.
-	/// </summary>
-	/// <param name="arr"></param>
-	/// <param name="offset"></param>
-	long ToInt64(byte[] arr, int offset);
-
-	/// <summary>
 	/// Converts the specified bytes to an <see cref="System.Single" />.
 	/// </summary>
 	float ToSingle(byte[] arr);
-
-	/// <summary>
-	/// Converts the specified bytes to an <see cref="System.Single" />.
-	/// </summary>
-	/// <param name="arr"></param>
-	/// <param name="offset"></param>
-	float ToSingle(byte[] arr, int offset);
 
 	/// <summary>
 	/// Converts the specified bytes to an <see cref="System.UInt16" />.
@@ -166,33 +124,12 @@ internal
 	ushort ToUInt16(byte[] arr);
 
 	/// <summary>
-	/// Converts the specified bytes to an <see cref="System.UInt16" />.
-	/// </summary>
-	/// <param name="arr"></param>
-	/// <param name="offset"></param>
-	ushort ToUInt16(byte[] arr, int offset);
-
-	/// <summary>
 	/// Converts the specified bytes to an <see cref="System.UInt32" />.
 	/// </summary>
 	uint ToUInt32(byte[] arr);
 
 	/// <summary>
-	/// Converts the specified bytes to an <see cref="System.UInt32" />.
-	/// </summary>
-	/// <param name="arr"></param>
-	/// <param name="offset"></param>
-	uint ToUInt32(byte[] arr, int offset);
-
-	/// <summary>
 	/// Converts the specified bytes to an <see cref="System.UInt64" />.
 	/// </summary>
 	ulong ToUInt64(byte[] arr);
-
-	/// <summary>
-	/// Converts the specified bytes to an <see cref="System.UInt64" />.
-	/// </summary>
-	/// <param name="arr"></param>
-	/// <param name="offset"></param>
-	ulong ToUInt64(byte[] arr, int offset);
 }
