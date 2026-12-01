@@ -14,14 +14,6 @@ public class BigEndianConverterTests : BaseEndianConverterTests<BigEndianConvert
 	}
 
 	[Fact]
-	public void ToInt16_WithOffset()
-	{
-		byte[] bytes = { 0xFF, 0x01, 0x02, 0xFF };
-		var result = converter.ToInt16(bytes, 1);
-		Assert.Equal(0x0102, result);
-	}
-
-	[Fact]
 	public void ToChar_WithOffset()
 	{
 		char value = 'A';
@@ -47,6 +39,14 @@ public class BigEndianConverterTests : BaseEndianConverterTests<BigEndianConvert
 
 		var result = converter.ToDouble(bytes, 1);
 		Assert.Equal(value, result);
+	}
+
+	[Fact]
+	public void ToInt16_WithOffset()
+	{
+		byte[] bytes = { 0xFF, 0x01, 0x02, 0xFF };
+		var result = converter.ToInt16(bytes, 1);
+		Assert.Equal(0x0102, result);
 	}
 
 	[Fact]
