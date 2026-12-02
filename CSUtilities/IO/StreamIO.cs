@@ -1,4 +1,5 @@
 ﻿using CSUtilities.Converters;
+using CSUtilities.Extensions;
 using System;
 using System.IO;
 using System.Text;
@@ -30,7 +31,7 @@ internal class StreamIO : IDisposable
 		set => this._stream.Position = value;
 	}
 
-	public Stream Stream { get { return _stream; } }
+	public Stream Stream { get { return this._stream; } }
 
 	protected Stream _stream = null;
 
@@ -48,7 +49,7 @@ internal class StreamIO : IDisposable
 	/// <param name="access"></param>
 	public StreamIO(string filename, FileMode mode, FileAccess access)
 	{
-		_stream = (Stream)File.Open(filename, mode, access);
+		this._stream = (Stream)File.Open(filename, mode, access);
 	}
 
 	/// <summary>
@@ -59,17 +60,32 @@ internal class StreamIO : IDisposable
 	/// <param name="resetPosition"></param>
 	public StreamIO(Stream stream, bool createCopy, bool resetPosition)
 	{
-		long position = stream.Position;
+		stream.ThrowIfNull(nameof(stream));
 
 		//Check if supports seeking
 		if (!stream.CanSeek || createCopy)
 		{
-			stream.Position = 0;
-			//Create a copy of the stream to allow seeking
-			byte[] buffer = new byte[stream.Length];
-			stream.Read(buffer, 0, buffer.Length);
-			_stream = (Stream)new MemoryStream(buffer);
-			stream.Position = position;
+			MemoryStream copy = new MemoryStream();
+			if (stream.CanSeek)
+			{
+				long position = stream.Position;
+				try
+				{
+					stream.Position = 0;
+					stream.CopyTo(copy);
+				}
+				finally
+				{
+					stream.Position = position;
+				}
+			}
+			else
+			{
+				stream.CopyTo(copy);
+			}
+
+			copy.Position = 0;
+			this._stream = copy;
 		}
 		else
 		{
@@ -78,8 +94,8 @@ internal class StreamIO : IDisposable
 
 		if (resetPosition)
 		{
-			//Reset the position to the begining
-			_stream.Position = 0L;
+			//Reset the position to the beginning
+			this._stream.Position = 0L;
 		}
 	}
 
@@ -101,7 +117,7 @@ internal class StreamIO : IDisposable
 	/// <inheritdoc/>
 	public void Dispose()
 	{
-		_stream.Dispose();
+		this._stream.Dispose();
 	}
 
 	/// <summary>
@@ -110,46 +126,62 @@ internal class StreamIO : IDisposable
 	/// <param name="offset"></param>
 	/// <param name="length"></param>
 	/// <returns></returns>
-	/// <remarks>This operation don't advance the positon.</remarks>
+	/// <remarks>This operation doesn't advance the position.</remarks>
 	/// <exception cref="ArgumentOutOfRangeException"></exception>
 	public byte[] GetBytes(int offset, int length)
 	{
 		if (length < 0)
+		{
 			throw new ArgumentOutOfRangeException("Length cannot be negative.");
+		}
 
-		//Save the current position
 		long save = this.Position;
-		//Set the position to the begining
 		this.Position = offset;
 
-		byte[] buffer = this.ReadBytes(length);
-		//if (this.m_stream.Read(buffer, offset, length) < length)
-		//	throw new EndOfStreamException();
-
-		//Reset the position
-		this.Position = save;
-
-		return buffer;
+		try
+		{
+			return this.ReadBytes(length);
+		}
+		catch (Exception)
+		{
+			throw;
+		}
+		finally
+		{
+			this.Position = save;
+		}
 	}
 
-	public async Task<byte[]> GetBytesAsync(int offset, int length)
+	/// <summary>
+	/// Reads bytes starting at the specified offset and restores the current position after the read completes.
+	/// </summary>
+	/// <param name="offset">The byte offset from which to begin reading.</param>
+	/// <param name="length">The number of bytes to read. Must be nonnegative.</param>
+	/// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+	/// <returns>A task that represents the asynchronous read operation. The result contains the bytes read.</returns>
+	/// <exception cref="ArgumentOutOfRangeException">The length is negative.</exception>
+	public async Task<byte[]> GetBytesAsync(int offset, int length, CancellationToken cancellationToken = default)
 	{
 		if (length < 0)
+		{
 			throw new ArgumentOutOfRangeException("Length cannot be negative.");
+		}
 
-		//Save the current position
 		long save = this.Position;
-		//Set the position to the begining
 		this.Position = offset;
 
-		byte[] buffer = await this.ReadBytesAsync(length);
-		//if (this.m_stream.Read(buffer, offset, length) < length)
-		//	throw new EndOfStreamException();
-
-		//Reset the position
-		this.Position = save;
-
-		return buffer;
+		try
+		{
+			return await this.ReadBytesAsync(length, cancellationToken);
+		}
+		catch (Exception)
+		{
+			throw;
+		}
+		finally
+		{
+			this.Position = save;
+		}
 	}
 
 	/// <summary>
@@ -158,20 +190,29 @@ internal class StreamIO : IDisposable
 	/// <returns></returns>
 	public byte LookByte()
 	{
-		byte b = LookBytes(1)[0];
-		return b;
+		return this.LookBytes(1)[0];
 	}
 
 	/// <summary>
-	/// Look into an array of bytes without moving the position of the stream.
+	/// Reads bytes from the current position, then moves the position backward by the specified count.
 	/// </summary>
-	/// <param name="count"></param>
-	/// <returns></returns>
+	/// <remarks>The position is moved backward by count even if reading throws an exception.</remarks>
+	/// <param name="count">The number of bytes to read.</param>
+	/// <returns>The bytes read.</returns>
 	public byte[] LookBytes(int count)
 	{
-		byte[] bs = this.ReadBytes(count);
-		this.Position -= count;
-		return bs;
+		try
+		{
+			return this.ReadBytes(count);
+		}
+		catch (Exception)
+		{
+			throw;
+		}
+		finally
+		{
+			this.Position -= count;
+		}
 	}
 
 	/// <summary>
@@ -181,16 +222,22 @@ internal class StreamIO : IDisposable
 	public virtual byte ReadByte()
 	{
 		byte[] arr = new byte[1];
-		byte b = _stream.Read(arr, 0, 1) == 1 ?
+		byte b = this._stream.Read(arr, 0, 1) == 1 ?
 			arr[0] : throw new EndOfStreamException();
 
 		return b;
 	}
 
+	/// <summary>
+	/// Reads one byte from the stream asynchronously.
+	/// </summary>
+	/// <param name="cancellationToken">The token to monitor for cancellation.</param>
+	/// <returns>The byte read from the stream.</returns>
+	/// <exception cref="EndOfStreamException">The stream has reached its end before a byte could be read.</exception>
 	public virtual async Task<byte> ReadByteAsync(CancellationToken cancellationToken = default)
 	{
 		byte[] arr = new byte[1];
-		byte b = await _stream.ReadAsync(arr, 0, 1, cancellationToken) == 1 ?
+		byte b = await this._stream.ReadAsync(arr, 0, 1, cancellationToken) == 1 ?
 			arr[0] : throw new EndOfStreamException();
 
 		return b;
@@ -202,30 +249,44 @@ internal class StreamIO : IDisposable
 	/// <remarks>
 	/// Override this method to change the reading system of the whole the class.
 	/// </remarks>
-	/// <param name="length"></param>
-	/// <returns></returns>
+	/// <param name="length">The number of bytes to read. Must be nonnegative.</param>
+	/// <returns>The bytes read from the stream.</returns>
+	/// <exception cref="ArgumentOutOfRangeException">The length is negative.</exception>
 	public virtual byte[] ReadBytes(int length)
 	{
 		if (length < 0)
+		{
 			throw new ArgumentOutOfRangeException("Length cannot be negative.");
+		}
 
 		byte[] buffer = new byte[length];
-
 		if (this._stream.Read(buffer, 0, length) < length)
+		{
 			throw new EndOfStreamException();
+		}
 
 		return buffer;
 	}
 
+	/// <summary>
+	/// Asynchronously reads bytes from the stream into a new buffer.
+	/// </summary>
+	/// <param name="length">The number of bytes to read. Must be non-negative.</param>
+	/// <param name="cancellationToken">A token used to cancel the read operation.</param>
+	/// <returns>A buffer of the requested length. If the stream provides fewer bytes, the remaining elements are zero.</returns>
+	/// <exception cref="ArgumentOutOfRangeException">The requested length is negative.</exception>
 	public virtual async Task<byte[]> ReadBytesAsync(int length, CancellationToken cancellationToken = default)
 	{
 		if (length < 0)
+		{
 			throw new ArgumentOutOfRangeException("Length cannot be negative.");
+		}
 
 		byte[] buffer = new byte[length];
-
 		if (await this._stream.ReadAsync(buffer, 0, length, cancellationToken) < length)
+		{
 			throw new EndOfStreamException();
+		}
 
 		return buffer;
 	}
@@ -341,7 +402,7 @@ internal class StreamIO : IDisposable
 	/// <returns></returns>
 	public string ReadString(int length)
 	{
-		return ReadString(length, this.Encoding);
+		return this.ReadString(length, this.Encoding);
 	}
 
 	/// <summary>
@@ -353,7 +414,9 @@ internal class StreamIO : IDisposable
 	public string ReadString(int length, Encoding encoding)
 	{
 		if (length == 0)
+		{
 			return string.Empty;
+		}
 
 		byte[] numArray = this.ReadBytes(length);
 		return encoding.GetString(numArray);
