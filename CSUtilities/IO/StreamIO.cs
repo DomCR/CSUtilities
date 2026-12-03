@@ -216,16 +216,19 @@ internal class StreamIO : IDisposable
 	}
 
 	/// <summary>
-	/// Read a single byte form the stream.
+	/// Reads a byte from the stream.
 	/// </summary>
-	/// <returns></returns>
+	/// <returns>The byte read from the stream.</returns>
+	/// <exception cref="EndOfStreamException">The end of the stream is reached.</exception>
 	public virtual byte ReadByte()
 	{
-		byte[] arr = new byte[1];
-		byte b = this._stream.Read(arr, 0, 1) == 1 ?
-			arr[0] : throw new EndOfStreamException();
+		int result = this._stream.ReadByte();
+		if (result == -1)
+		{
+			throw new EndOfStreamException();
+		}
 
-		return b;
+		return (byte)result;
 	}
 
 	/// <summary>
