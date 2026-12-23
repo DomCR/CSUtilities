@@ -536,6 +536,48 @@ public class Matrix4Tests
 	}
 
 	[Fact]
+	public void MultiplyByXYZDoesNotAllocate()
+	{
+		Matrix4 m = Sequential();
+		XYZ v = new XYZ(1, 2, 3);
+		double sum = 0;
+
+		// Warm up, so the measure does not see the first call.
+		sum += (m * v).X;
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+		for (int i = 0; i < 1000; i++)
+		{
+			sum += (m * v).X;
+		}
+		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+		Assert.Equal(0, allocated);
+		Assert.Equal(1001 * 18.0, sum);
+	}
+
+	[Fact]
+	public void MultiplyByXYZIsTheSameToTheLastBitAsTheRowDotProducts()
+	{
+		var random = new Random(4);
+
+		for (int i = 0; i < 1000; i++)
+		{
+			Matrix4 m = NextMatrix(random);
+			XYZ v = new XYZ(NextValue(random), NextValue(random), NextValue(random));
+
+			var rows = m.GetRows();
+			var xyzm = new XYZM(v.X, v.Y, v.Z, 1);
+
+			XYZ result = m * v;
+
+			AssertSameBits(rows[0].Dot(xyzm), result.X);
+			AssertSameBits(rows[1].Dot(xyzm), result.Y);
+			AssertSameBits(rows[2].Dot(xyzm), result.Z);
+		}
+	}
+
+	[Fact]
 	public void MultiplyByXYZMAppliesAllFourRows()
 	{
 		XYZM result = Sequential() * new XYZM(1, 1, 1, 1);
@@ -589,12 +631,58 @@ public class Matrix4Tests
 	}
 
 	[Fact]
+	public void MultiplyDoesNotAllocate()
+	{
+		Matrix4 a = Sequential();
+		Matrix4 b = Matrix4.CreateTranslation(1, 2, 3);
+		double sum = 0;
+
+		// Warm up, so the measure does not see the first call.
+		sum += Matrix4.Multiply(a, b).M00 + (a * b).M00;
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+		for (int i = 0; i < 1000; i++)
+		{
+			sum += Matrix4.Multiply(a, b).M00 + (a * b).M00;
+		}
+		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+		Assert.Equal(0, allocated);
+		Assert.Equal(2002.0, sum);
+	}
+
+	[Fact]
 	public void MultiplyIsNotCommutative()
 	{
 		Matrix4 a = Matrix4.CreateTranslation(1, 2, 3);
 		Matrix4 b = Matrix4.CreateScalingMatrix(2, 2, 2);
 
 		Assert.NotEqual(a * b, b * a);
+	}
+
+	[Fact]
+	public void MultiplyIsTheSameToTheLastBitAsTheRowByColumnDotProducts()
+	{
+		var random = new Random(4);
+
+		for (int i = 0; i < 1000; i++)
+		{
+			Matrix4 a = NextMatrix(random);
+			Matrix4 b = NextMatrix(random);
+
+			var rows = a.GetRows();
+			var cols = b.GetCols();
+
+			Matrix4 result = Matrix4.Multiply(a, b);
+
+			for (int c = 0; c < 4; c++)
+			{
+				for (int r = 0; r < 4; r++)
+				{
+					AssertSameBits(rows[r].Dot(cols[c]), result[c, r]);
+				}
+			}
+		}
 	}
 
 	[Fact]
@@ -650,12 +738,59 @@ public class Matrix4Tests
 		}
 	}
 
+	// A NaN is only compared as a NaN: the bits of its payload depend on the processor.
+	private static void AssertSameBits(double expected, double actual)
+	{
+		if (double.IsNaN(expected))
+		{
+			Assert.True(double.IsNaN(actual));
+		}
+		else
+		{
+			Assert.Equal(BitConverter.DoubleToInt64Bits(expected), BitConverter.DoubleToInt64Bits(actual));
+		}
+	}
+
 	private static void AssertXYZM(XYZM expected, XYZM actual)
 	{
 		Assert.Equal(expected.X, actual.X, Precision);
 		Assert.Equal(expected.Y, actual.Y, Precision);
 		Assert.Equal(expected.Z, actual.Z, Precision);
 		Assert.Equal(expected.M, actual.M, Precision);
+	}
+
+	private static Matrix4 NextMatrix(Random random)
+	{
+		var elements = new double[16];
+		for (int i = 0; i < elements.Length; i++)
+		{
+			elements[i] = NextValue(random);
+		}
+
+		return new Matrix4(elements);
+	}
+
+	// Mixes ordinary values of very different magnitudes with the values where
+	// the order of the additions and the sign of a zero show.
+	private static double NextValue(Random random)
+	{
+		switch (random.Next(10))
+		{
+			case 0:
+				return 0.0;
+			case 1:
+				return -0.0;
+			case 2:
+				return 1.0;
+			case 3:
+				return double.PositiveInfinity;
+			case 4:
+				return (random.NextDouble() - 0.5) * 1e-12;
+			case 5:
+				return (random.NextDouble() - 0.5) * 1e12;
+			default:
+				return (random.NextDouble() - 0.5) * 200;
+		}
 	}
 
 	// Constructor arguments follow the row layout: M00, M10, M20, M30, M01, ...
