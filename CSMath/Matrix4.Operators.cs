@@ -1,5 +1,4 @@
 ﻿using CSMath.Extensions;
-using System.Collections.Generic;
 
 namespace CSMath;
 
@@ -51,17 +50,14 @@ public partial struct Matrix4
 	/// <returns>Result matrix</returns>
 	public static XYZ operator *(Matrix4 matrix, XYZ value)
 	{
-		XYZM xyzm = new XYZM(value.X, value.Y, value.Z, 1);
-		List<XYZM> rows = matrix.GetRows();
-
-		XYZ result = new XYZ
-		{
-			X = rows[0].Dot(xyzm),
-			Y = rows[1].Dot(xyzm),
-			Z = rows[2].Dot(xyzm)
-		};
-
-		return result;
+		// Computed from the components, without the list of rows GetRows() allocates.
+		// The terms are added in the same order as Dot(), starting from 0 and with the
+		// homogeneous coordinate 1, so the result is the same to the last bit
+		// (including the sign of a zero).
+		return new XYZ(
+			0d + matrix.M00 * value.X + matrix.M10 * value.Y + matrix.M20 * value.Z + matrix.M30 * 1d,
+			0d + matrix.M01 * value.X + matrix.M11 * value.Y + matrix.M21 * value.Z + matrix.M31 * 1d,
+			0d + matrix.M02 * value.X + matrix.M12 * value.Y + matrix.M22 * value.Z + matrix.M32 * 1d);
 	}
 
 	/// <summary>Multiply the matrix and XYZM</summary>
